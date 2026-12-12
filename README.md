@@ -1,5 +1,7 @@
 # SM4L: SOLIDWORKS Makers For Linux
 
+> **This fork** of [nomadsgalaxy/SM4L](https://github.com/nomadsgalaxy/SM4L) adds the port to the **R2027x HF0.6** platform and **SOLIDWORKS Design Professional for Makers 2027 SP0**. Start with [R2027X.md](docs/R2027X.md) if your download is R2027x: it lists every step that differs from the 2026 guide, the Wine fixes it needs, and what has and hasn't been tested. The text below the fork notes is the original project's, and its "I" is the upstream author.
+
 Why SM4L? Simple, Fusion has become a husk of what it once was and is mostly just a poorly optimized browser app. And the actual browser app is just a Citrix box (or similar). So, SOLIDWORKS was the next best option, not just because it was cheap ($50 a year) but also because it actually runs on local hardware.
 
 They still require you to have an internet connection, but right now, it's the lesser of two evils. So, getting SOLIDWORKS to run was the easy part, especially with AI helping find all the obscure dependencies I needed to satisfy to get this running under Proton, as close to native as possible.
@@ -27,7 +29,18 @@ Both are verified end to end: launch from the menu entry and the browser Open bu
 
 ## R2027x HF0.6 / 2027 SP0 checkpoint — December 12, 2026
 
-R2027x HF0.6 and SOLIDWORKS Design Professional for Makers 2027 SP0 installed into a fresh prefix on an NVIDIA desktop (CachyOS, KDE Plasma on Wayland). CAD launched from the platform's Open button; a part was created, saved and opened again through recent documents and **File > Open**. The port needed the HF5.9 ntdll and wininet, a pinned CATSysTS proxy for the new build, an explicit MSI feature list, the XWB platform product for the Makers license, and a Wine comdlg32 fix for the Open dialog. Everything, including what was not tested, is in [R2027X.md](docs/R2027X.md).
+R2027x HF0.6 and SOLIDWORKS Design Professional for Makers 2027 SP0 installed into a fresh prefix on an NVIDIA desktop (CachyOS, KDE Plasma on Wayland). CAD launched from the platform's Open button; a part was created, saved and opened again through recent documents and **File > Open**. Everything, including what was not tested, is in [R2027X.md](docs/R2027X.md).
+
+What the port needed, in short:
+
+- the HF5.9 ntdll (in a separate copy of UMU-Proton-10.0-4) and the HF5.9 wininet as a native DLL for four executables;
+- an R2027x CATSysTS proxy built for the new build, and the installer's prerequisite patch at its new offset;
+- an explicit MSI feature list for CAD, because Wine's msi skips `ALL,i386_Treehouse`;
+- the XWB product ("3DEXPERIENCE SOLIDWORKS Professional") in the platform install, which the Makers license role requires;
+- a Wine comdlg32 fix, without which **File > Open** loads nothing;
+- a cleanup unit for the Desktop Launcher and WebView2 that stay open after CAD starts.
+
+Assemblies, drawings, 3MF export, the SpaceMouse bridge and repeated start/exit are not yet tested on R2027x, and `setup.sh` still follows the 2026 path.
 
 ## HF5.9 update checkpoint — October 13, 2026
 
@@ -42,6 +55,8 @@ The source patch, exact base revision, build notes, tests and rollback limits ar
 3. Follow [INSTALL.md](docs/INSTALL.md) from step 4 to step 11. It covers UMU, the prefix, .NET, the platform, CAD, WebView2, the login profile and the launcher service.
 4. Finish the fixes in steps 12 to 15: the background units, the header guard, the theme setting and native msxml6.
 5. Launch CAD with the menu entry from step 17, then verify with step 18.
+
+On R2027x / 2027 SP0, keep [R2027X.md](docs/R2027X.md) open next to INSTALL.md: it replaces the installer patch, the CATSysTS proxy and the CAD install in steps 6 to 8, and adds the Proton copy, the comdlg32 fix, the XWB product and the cleanup unit.
 
 `./setup.sh --plan` shows which steps are done and which are left, and changes nothing. `./setup.sh` runs the scriptable steps in order and stops at the manual ones. The script is pending a live test, so follow [INSTALL.md](docs/INSTALL.md) if they disagree.
 
@@ -82,14 +97,19 @@ Required platform hotfixes can introduce Wine dependencies. Test each update in 
 | Save As 3MF needs native msxml6 | Verified on both machines | Step 15 in [INSTALL.md](docs/INSTALL.md) |
 | Labels need the theme off | Verified on both machines | Step 14. The look is classic and flatter |
 | Native KDE file chooser isn't integrated | Open | Use the normal file dialogs |
+| R2027x: "License not granted: XWB … (License error 20)" | Fixed by install choice | Add the XWB product in the platform installer. See [R2027X.md](docs/R2027X.md) |
+| R2027x: File > Open loads nothing | Fixed with the comdlg32 patch | `setup/patch_comdlg32.py`, see [R2027X.md](docs/R2027X.md) |
+| R2027x: "Invalid parameter." once per Open dialog | Open, cosmetic | Click OK; the file still opens with the comdlg32 patch |
+| R2027x: Desktop Launcher and WebView2 stay open after CAD starts | Worked around | The `sm4l-desktop-cleanup` unit closes them after CAD exits |
 
 ## Where to start
 
 1. [Download the installer from Linux](docs/DOWNLOAD.md).
 2. [Install SOLIDWORKS on Arch Linux](docs/INSTALL.md). This is the full path, in order.
 3. [Troubleshoot](docs/TROUBLESHOOTING.md) when a step fails.
-4. [Set up the SpaceMouse](docs/SPACEMOUSE.md), if you have one.
-5. [Read the findings](docs/FINDINGS.md) for why each fix exists.
+4. On R2027x / 2027 SP0: [the R2027x port](docs/R2027X.md).
+5. [Set up the SpaceMouse](docs/SPACEMOUSE.md), if you have one.
+6. [Read the findings](docs/FINDINGS.md) for why each fix exists.
 
 Moving from the earlier layout? See [MIGRATION.md](docs/MIGRATION.md).
 
@@ -114,16 +134,16 @@ The repository leaves out vendor payloads, installed prefixes, cookies, launch t
 | `bin/` | Scripts you run every day: launch, the launcher service, the menu entry, the login profile, the unit installer |
 | `setup/` | One-time install and patch steps, the DLL proxy and its source |
 | `addin/` | The SpaceMouse and UI add-in source, the bridge, the dedupe rules and the leftover-process cleanup |
-| `units/` | systemd user unit templates |
+| `units/` | systemd user unit templates, including the R2027x Desktop Launcher cleanup |
 | `tests/` | Assert-based checks for the scripts above |
 | `experiments/` | Unverified or diagnostic tools, and native probes. Don't run these as part of the install |
 | `docs/` | The guides, the findings record and `tested-versions.json` |
-| `patches/wine/` | Experimental Wine source patches for the HF5.9 update; see their README for licensing and the pinned base |
+| `patches/wine/` | Experimental Wine source patches for the HF5.9 update and the R2027x file-dialog fix; see their README for licensing and the pinned base |
 
 Run the checks in [INSTALL.md](docs/INSTALL.md) before patching anything. Every patch checks the file's hash first. If one refuses, you have a different build, so stop and look at it. Don't remove the guard.
 
 ## License
 
-SM4L is free software under the [GNU General Public License v3.0](LICENSE). Copyright 2026 Anthony Dragone.
+SM4L is free software under the [GNU General Public License v3.0](LICENSE). Copyright 2026 Anthony Dragone. The R2027x port in this fork is under the same license.
 
 The Wine changes under `patches/wine/` retain Wine's LGPL-2.1-or-later terms; see [their README](patches/wine/README.md). The GPL license covers the SM4L scripts, the add-in source and the documentation in this repository. It doesn't cover SOLIDWORKS, the 3DEXPERIENCE platform, Microsoft components, Proton, UMU or any other vendor software. You need your own licenses and media for those.
