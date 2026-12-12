@@ -11,16 +11,34 @@ SOURCE_SHA256 = {
     'setup_noUAC.exe': 'a10b812fe9ad68085bbc898823706b08d3ddefff0a71910600b2b9f0920fdd31',
 }
 BRANCH_OFFSET = 0xc307  # setup_noUAC.exe RVA0xcf07, verified against its .text section.
+# Further verified builds: SHA256 -> (filename, file offset of the prerequisite JNE, its two original bytes).
+# R2027x HF0.6 (SOLIDWORKS_3DEXP_Desktop.Full-CP0490V6R2027x.HF0.6.Windows64.zip): only setup.exe was run and verified;
+# see docs/R2027X.md.
+OTHER_BUILDS = {
+    '08ee38ae3d6ba88fdf2ce6f9376e0dfd1ed722b8d32ec2b925f6d0fa2319ab9f': ('setup.exe', 0xca13, bytes.fromhex('75 5c')),
+}
+
+
+def builds():
+    """Every supported build. Read SOURCE_SHA256 at call time (tests pin a synthetic setup.exe through it)."""
+    return {**{sha: (name, BRANCH_OFFSET, bytes.fromhex('75 52')) for name, sha in SOURCE_SHA256.items()}, **OTHER_BUILDS}
+
+
+def branch_offset(data):
+    build = builds().get(hashlib.sha256(data).hexdigest())
+    if build is None:
+        raise ValueError('Unsupported installer build; refusing to patch')
+    _, offset, original = build
+    if data[offset:offset + 2] != original:
+        raise ValueError('Prerequisite branch does not match')
+    return offset
 
 
 def patched_bytes(data):
-    if hashlib.sha256(data).hexdigest() not in SOURCE_SHA256.values():
-        raise ValueError('Unsupported installer build; refusing to patch')
-    if data[BRANCH_OFFSET:BRANCH_OFFSET + 2] != bytes.fromhex('75 52'):
-        raise ValueError('Prerequisite branch does not match')
-    # ponytail: one verified media release; inspect and add a separate hash/offset for another build.
+    offset = branch_offset(data)
+    # ponytail: verified media releases only; inspect and add a separate hash/offset for another build.
     # JNE -> JMP to the same continuation. No return values or networking exports are faked.
-    return data[:BRANCH_OFFSET] + bytes([0xeb]) + data[BRANCH_OFFSET + 1:]
+    return data[:offset] + bytes([0xeb]) + data[offset + 1:]
 
 
 def main():
@@ -31,7 +49,8 @@ def main():
     if source.name not in SOURCE_SHA256:
         parser.error('Expected full-media setup.exe or setup_noUAC.exe')
     source_data = source.read_bytes()
-    if hashlib.sha256(source_data).hexdigest() != SOURCE_SHA256[source.name]:
+    build = builds().get(hashlib.sha256(source_data).hexdigest())
+    if build is None or build[0] != source.name:
         parser.error('Filename and supported installer hash do not match')
     output = source.with_name('setup_admin_proton_offline.exe' if source.name == 'setup.exe' else 'setup_proton_offline.exe')
     data = patched_bytes(source_data)

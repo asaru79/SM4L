@@ -25,6 +25,10 @@ SM4L is verified end to end on two machines. Both run CachyOS (Arch-based) on ke
 
 Both are verified end to end: launch from the menu entry and the browser Open button, the viewport with Enhanced graphics performance off, the labels and headers, the SpaceMouse, save and reopen, 3MF export, and the speed fixes. The package and driver versions are in [tested-versions.json](docs/tested-versions.json).
 
+## R2027x HF0.6 / 2027 SP0 checkpoint — December 12, 2026
+
+R2027x HF0.6 and SOLIDWORKS Design Professional for Makers 2027 SP0 installed into a fresh prefix on an NVIDIA desktop (CachyOS, KDE Plasma on Wayland). CAD launched from the platform's Open button; a part was created, saved and opened again through recent documents and **File > Open**. The port needed the HF5.9 ntdll and wininet, a pinned CATSysTS proxy for the new build, an explicit MSI feature list, the XWB platform product for the Makers license, and a Wine comdlg32 fix for the Open dialog. Everything, including what was not tested, is in [R2027X.md](docs/R2027X.md).
+
 ## HF5.9 update checkpoint — October 13, 2026
 
 HF5.9 installed and launched CAD from the real platform Open button in an isolated copy on the Intel laptop. An assembly opened with its model rendered. This required Wine fixes for ZIP folders, `InternetSetCookieEx2` and static TLS registration through the private `LdrpHandleTlsData` interface, plus the updated CATSysTS checksum guard. The original live prefix and shared Proton runtime were preserved.

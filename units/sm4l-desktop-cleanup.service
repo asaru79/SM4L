@@ -1,0 +1,13 @@
+# Template: bin/install_units.sh replaces @SM4L_ROOT@ with this checkout's path and installs it as a systemd user unit.
+[Unit]
+Description=SM4L: close the Desktop Launcher and its WebView2 after CAD exits
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart="@SM4L_ROOT@/bin/desktop_cleanup.sh"
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=graphical-session.target

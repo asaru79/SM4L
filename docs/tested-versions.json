@@ -17,8 +17,49 @@
       "Installer dictionary action and final close returned 0; all four selected components installed.",
       "Real platform Open launched CAD and an assembly rendered; user confirmation and screenshot."
     ],
-    "unverified": ["HF5.9 save/reopen and modeling", "Repeated start/exit stability", "Full loader/lifecycle/exception regression", "HF5.9 desktop replication", "Live deployment"],
+    "unverified": [
+      "HF5.9 save/reopen and modeling",
+      "Repeated start/exit stability",
+      "Full loader/lifecycle/exception regression",
+      "HF5.9 desktop replication",
+      "Live deployment"
+    ],
     "note": "No Windows control was available. The ntdll test executable has no loader test; that attempted invocation was rejected, not passed."
+  },
+  "r2027x_checkpoint": {
+    "date": "2026-12-12",
+    "status": "Single-machine checkpoint on an NVIDIA desktop (CachyOS, KDE Plasma on Wayland); see docs/R2027X.md.",
+    "platform": "V6R2027x.HF0.6",
+    "platform_media": "SOLIDWORKS_3DEXP_Desktop.Full-CP0490V6R2027x.HF0.6.Windows64.zip",
+    "edition": "SOLIDWORKS Design Professional for Makers 2027 SP0.0",
+    "license_role": "XWB - 3DEXPERIENCE SOLIDWORKS Professional (must be installed in the platform)",
+    "runtime": "Copy of UMU-Proton-10.0-4 with HF5.9 ntdll and the patched comdlg32; HF5.9 wininet as native per executable",
+    "webview2": "159.0.4402.55",
+    "required_source_hashes": {
+      "setup.exe": "08ee38ae3d6ba88fdf2ce6f9376e0dfd1ed722b8d32ec2b925f6d0fa2319ab9f",
+      "CATSysTS.dll": "0d7496b33ef06fff48685e1299a51a1c5cdd7ae7c22a4b8626ee2f147444c319",
+      "solidworks.msi": "3f51d364fce67f673ab17f3979bc5941134702eca775629becedccc19242b74c",
+      "spatialiop.zip": "dfffdee51c13d48d7ffe61ac01bd2758b258dec4b1006829119cc3975455d837",
+      "comdlg32.dll (UMU-Proton-10.0-4)": "e44460cf0733e2f3c30cefac4c06307e4c263191b14621fec4a0c3691c403fec"
+    },
+    "patched_comdlg32_sha256": "ab9be62856e1961f0e10c17b1cbcda612cf92179299d80dcae4f57342df822f2",
+    "verified": [
+      "Platform install with XWB added; license accepted (Enabling XWB.prd).",
+      "CAD launched from the platform Open button with a window under XWayland.",
+      "New part: sketch, extrude, save, close; reopened from recent documents and from File > Open after the comdlg32 fix."
+    ],
+    "unverified": [
+      "Assemblies and drawings",
+      "3MF export",
+      "SpaceMouse bridge",
+      "Repeated start/exit stability",
+      "Intel laptop",
+      "setup_noUAC.exe patch"
+    ],
+    "known_issues": [
+      "'Invalid parameter.' box once per Open dialog (cosmetic after the fix)",
+      "Desktop Launcher and WebView2 linger after CAD starts; bin/desktop_cleanup.sh closes them after CAD exits"
+    ]
   },
   "shared_pins": {
     "umu": "1.4.4",

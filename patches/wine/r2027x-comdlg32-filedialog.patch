@@ -1,0 +1,25 @@
+--- a/dlls/comdlg32/itemdlg.c
++++ b/dlls/comdlg32/itemdlg.c
+@@ -2372,8 +2372,11 @@
+     if (This->dlg_hwnd)
+         return E_UNEXPECTED;
+ 
+-    if (!GetCurrentActCtx(&This->user_actctx))
+-        This->user_actctx = INVALID_HANDLE_VALUE;
++    /* SM4L: do not re-activate the caller's activation context around IFileDialogEvents callbacks. When a callback
++     * throws (SOLIDWORKS' MFC OnTypeChange throws a COleException that its own AfxWndProc catches), unwinding skips
++     * the DeactivateActCtx in the events_* wrappers. The leaked frame then makes the application's next
++     * DeactivateActCtx raise STATUS_SXS_EARLY_DEACTIVATION, and SOLIDWORKS silently drops the file the user picked. */
++    This->user_actctx = INVALID_HANDLE_VALUE;
+ 
+     if (COMDLG32_hActCtx != INVALID_HANDLE_VALUE)
+         ActivateActCtx(COMDLG32_hActCtx, &ctx_cookie);
+@@ -4172,6 +4175,8 @@
+     customctrl *ctrl = get_cctrl(This, dwIDCtl);
+     TRACE("%p (%ld, %p)\n", This, dwIDCtl, pbChecked);
+ 
++    /* SM4L: never return S_OK with *pbChecked left uninitialized (unknown control id or no window). */
++    *pbChecked = FALSE;
+     if(ctrl && ctrl->hwnd)
+         *pbChecked = (SendMessageW(ctrl->hwnd, BM_GETCHECK, 0, 0) == BST_CHECKED);
+ 
