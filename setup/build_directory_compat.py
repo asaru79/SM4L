@@ -7,9 +7,12 @@ from inspect_payload import pe_imports
 
 SOURCE_SHA256='acfb5354bf75164f1e81def14e856aa50004bfb365dea165dcb93c1f6c7b8f35'
 HF59_SOURCE_SHA256='1786dbca6b75a66d5cb7156b797135b44a0ccfeaff12780d89a92989175bc559'
+# R2027x HF0.6: 198 KERNEL32 imports, so it needs its own proxy built by this script (docs/R2027X.md).
+R2027X_SOURCE_SHA256='0d7496b33ef06fff48685e1299a51a1c5cdd7ae7c22a4b8626ee2f147444c319'
+SUPPORTED_SHA256=(SOURCE_SHA256, HF59_SOURCE_SHA256, R2027X_SOURCE_SHA256)
 
 def patched_bytes(data):
-    if hashlib.sha256(data).hexdigest() not in (SOURCE_SHA256, HF59_SOURCE_SHA256):
+    if hashlib.sha256(data).hexdigest() not in SUPPORTED_SHA256:
         raise ValueError('Unsupported CATSysTS build; refusing to patch')
     old=b'KERNEL32.dll\0'; new=b'swcompat.dll\0'
     if data.count(old)!=1:

@@ -29,3 +29,7 @@ The source tests are in the patch. The standalone synthetic TLS self-check is [e
 ## License
 
 The Wine modifications retain the **GNU Lesser General Public License, version 2.1 or later**, as stated in the affected Wine source files. Preserve those notices and the upstream Wine license when redistributing a build. These patch contents are not relicensed by SM4L's GPL notice. See the [pinned upstream Wine COPYING.LIB](https://github.com/ValveSoftware/wine/blob/b8fdff8e1f855b5276ec4ddca0f31b2792554322/COPYING.LIB).
+
+## R2027x file-dialog fix
+
+`r2027x-comdlg32-filedialog.patch` applies to the same pinned Wine commit. It stops comdlg32's item dialog from re-activating the caller's activation context around `IFileDialogEvents` callbacks, and makes `GetCheckButtonState` report unchecked for an unknown control. Without it, SOLIDWORKS 2027 SP0's **File > Open** loads nothing. `setup/patch_comdlg32.py` applies the same change to UMU-Proton-10.0-4's prebuilt `comdlg32.dll`, pinned by SHA256. See [R2027X.md](../../docs/R2027X.md). Same license terms as above.
