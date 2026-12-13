@@ -238,6 +238,26 @@ pgrep -af 'sldworks|SWXDesktopLauncher|CATSTART'
 
 This is new and not yet verified on a hybrid laptop. It's a no-op on the two reference machines. Check `gpu.log` before you rely on it.
 
+## UI text is tiny on a HiDPI screen
+
+**You see:** on a 4K or other HiDPI monitor with desktop scaling (for example 165 % in KDE), the CAD menus, dialogs and the feature tree are readable only up close.
+
+**Usual cause:** CAD runs through XWayland without scaling, so it gets the full pixel resolution, while Wine still reports 96 DPI (100 %).
+
+**Do this:** set Wine's DPI to 96 times your scale factor, for example 158 for 165 % or 144 for 150 %. Close CAD first, then:
+
+```bash
+reg="$SOLIDWORKS_PROTON_STATE/prefix/pfx/drive_c/windows/system32/reg.exe"
+for key in 'HKCU\Control Panel\Desktop' 'HKCU\Software\Wine\Fonts' \
+           'HKLM\System\CurrentControlSet\Hardware Profiles\Current\Software\Fonts'; do
+  "$LAUNCH" --oneshot "$reg" add "$key" /v LogPixels /t REG_DWORD /d 158 /f
+done
+```
+
+The prefix's server reads the value only at startup: stop it (`wineserver -k` with the prefix set) and restart the launcher unit with `systemctl --user restart sm4l-launcher.service`, then start CAD. Verified on the R2027x desktop (two 4K monitors at 165 %, value 158).
+
+After the change, a task pane such as **Content** can come up wider than the CAD window and run off its left edge. Click the pin in the pane's title bar so it collapses to the right edge, open it again, drag its left edge to a sensible width, and pin it again. CAD keeps that width.
+
 ## Where the logs are
 
 - Launch logs: under the state directory, in a `logs/run-*` folder for each launch.
