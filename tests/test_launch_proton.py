@@ -105,6 +105,8 @@ with tempfile.TemporaryDirectory() as tmp:
     assert 'Name=SOLIDWORKS for Makers' in entry.read_text()
     from install_desktop import desktop_entry
     assert '%%' in desktop_entry(Path('/tmp/100%/launch.sh'))
+    platform_entry = desktop_entry(Path('/opt/sm4l/bin/open_platform.sh'), platform=True)
+    assert 'Exec="/opt/sm4l/bin/open_platform.sh"' in platform_entry and 'StartupWMClass' not in platform_entry
     import shutil
     if shutil.which('desktop-file-validate'):
         subprocess.run(['desktop-file-validate', str(entry)], check=True)

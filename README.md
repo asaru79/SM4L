@@ -56,7 +56,7 @@ The source patch, exact base revision, build notes, tests and rollback limits ar
 4. Finish the fixes in steps 12 to 15: the background units, the header guard, the theme setting and native msxml6.
 5. Launch CAD with the menu entry from step 17, then verify with step 18.
 
-On R2027x / 2027 SP0, keep [R2027X.md](docs/R2027X.md) open next to INSTALL.md: it replaces the installer patch, the CATSysTS proxy and the CAD install in steps 6 to 8, and adds the Proton copy, the comdlg32 fix, the XWB product and the cleanup unit.
+On R2027x / 2027 SP0, keep [R2027X.md](docs/R2027X.md) open next to INSTALL.md: it replaces the installer patch, the CATSysTS proxy and the CAD install in steps 6 to 8, and adds the Proton copy, the comdlg32 fix, the XWB product and the cleanup unit. For step 17, use `install_desktop.py --platform`: the menu entry then opens the platform in the Windows Firefox profile, because R2027x refuses a direct CAD start.
 
 `./setup.sh --plan` shows which steps are done and which are left, and changes nothing. `./setup.sh` runs the scriptable steps in order and stops at the manual ones. The script is pending a live test, so follow [INSTALL.md](docs/INSTALL.md) if they disagree.
 
